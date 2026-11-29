@@ -1,4 +1,4 @@
-import { useOptimistic, startTransition, useEffect } from "react";
+import { useOptimistic, startTransition, useEffect, useState } from "react";
 import {
   format,
   addYears,
@@ -30,6 +30,7 @@ export function useCalendarEvents({
   userProfile,
   partnerProfile,
 }: UseCalendarEventsProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [optimisticEvents, updateOptimisticEvents] = useOptimistic(
     events,
     (state: Event[], action: OptimisticAction) => {
@@ -105,6 +106,9 @@ export function useCalendarEvents({
   }, [coupleId, updateOptimisticEvents]);
 
   const handleAddEvent = async (formData: FormData) => {
+    // Guard against duplicate submissions
+    if (isSubmitting) return;
+
     const title = formData.get("title") as string;
     const dateFrom = formData.get("dateFrom") as string;
     const startTimeStr = formData.get("startTime") as string;
@@ -138,6 +142,7 @@ export function useCalendarEvents({
       creator_id: "me",
     };
 
+    setIsSubmitting(true);
     startTransition(() =>
       updateOptimisticEvents({ type: "ADD", event: newEvent }),
     );
@@ -156,6 +161,8 @@ export function useCalendarEvents({
         updateOptimisticEvents({ type: "DELETE", id: newEvent.id }),
       );
       toast.error("Nepodařilo se vytvořit událost.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -276,5 +283,5 @@ export function useCalendarEvents({
     }
   });
 
-  return { eventsMap, handleAddEvent, handleUpdateEvent, handleDeleteEvent };
+  return { eventsMap, handleAddEvent, handleUpdateEvent, handleDeleteEvent, isSubmitting };
 }

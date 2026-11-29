@@ -29,7 +29,7 @@ export async function updateProfile(
     love_language: formData.get("love_language") || undefined,
     favorite_color: formData.get("favorite_color") || undefined,
     birth_date: formData.get("birth_date")
-      ? new Date(formData.get("birth_date") as string)
+      ? new Date(formData.get("birth_date") as string).toISOString().split('T')[0]
       : undefined,
     gender: formData.get("gender") || undefined,
   };

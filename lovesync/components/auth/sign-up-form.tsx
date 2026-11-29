@@ -43,7 +43,6 @@ export const SignUpForm = () => {
         },
     });
     const {
-        handleSubmit,
         formState: { isSubmitting },
     } = form;
 

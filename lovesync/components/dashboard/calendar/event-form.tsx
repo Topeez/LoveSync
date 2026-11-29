@@ -34,12 +34,14 @@ interface EventFormProps {
     initialValues: EventFormInitialValues;
     onSubmit: (formData: FormData) => Promise<void>;
     submitLabel?: string;
+    isSubmitting?: boolean;
 }
 
 export function EventForm({
     initialValues,
     onSubmit,
     submitLabel = "Uložit",
+    isSubmitting = false,
 }: EventFormProps) {
     const [location, setLocation] = useState(initialValues.location ?? "");
     const [selectedType, setSelectedType] = useState<EventType>(
@@ -307,8 +309,8 @@ export function EventForm({
                 </div>
             </div>
 
-            <ActionButton type="submit" className="w-full">
-                {submitLabel}
+            <ActionButton type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? "Ukládám..." : submitLabel}
             </ActionButton>
         </form>
     );

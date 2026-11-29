@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, startTransition, useEffect, useMemo } from "react";
+import { useOptimistic, startTransition, useEffect, useMemo, useState } from "react";
 import { createTodo, toggleTodo, deleteTodo } from "@/app/actions/todos";
 import { toast } from "sonner";
 import { Todo, OptimisticTodoAction, TodoRow } from "@/types/todo";
@@ -8,6 +8,7 @@ import { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { createClient } from "@/utils/supabase/client";
 
 export function useTodos(todos: Todo[], coupleId: string, currentUserId: string, usersMap: Record<string, string | null>) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const initialTodosWithAvatars = useMemo(() => {
     return (todos ?? []).map(todo => ({
       ...todo,
@@ -118,11 +119,14 @@ export function useTodos(todos: Todo[], coupleId: string, currentUserId: string,
   }, [coupleId, updateOptimisticTodos, todos, usersMap]);
 
   const handleAdd = async (formData: FormData) => {
+    // Guard against duplicate submissions
+    if (isSubmitting) return;
+
     const title = (formData.get("title") as string)?.trim();
     if (!title) return;
 
     const optimisticTodo: Todo = {
-      id: Math.random().toString(),
+      id: crypto.randomUUID(),
       title,
       is_completed: false,
       is_optimistic: true,
@@ -130,6 +134,7 @@ export function useTodos(todos: Todo[], coupleId: string, currentUserId: string,
       creator_avatar: usersMap[currentUserId] ?? null
     };
 
+    setIsSubmitting(true);
     startTransition(() =>
       updateOptimisticTodos({ type: "ADD", todo: optimisticTodo }),
     );
@@ -148,6 +153,8 @@ export function useTodos(todos: Todo[], coupleId: string, currentUserId: string,
         updateOptimisticTodos({ type: "DELETE", id: optimisticTodo.id }),
       );
       toast.error("Nepodařilo se přidat úkol.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -214,5 +221,6 @@ export function useTodos(todos: Todo[], coupleId: string, currentUserId: string,
     handleAdd,
     handleToggle,
     handleDelete,
+    isSubmitting,
   };
 }

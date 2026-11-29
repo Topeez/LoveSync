@@ -42,8 +42,8 @@ const faq = [
 
 const FAQ = () => {
     return (
-        <div className="flex justify-center items-center px-6 py-12 min-h-screen">
-            <div className="max-w-5xl">
+        <div className="flex justify-center items-center py-12 min-h-screen cs-container">
+            <div className="">
                 {" "}
                 {/* Upravil jsem max-width pro lepší čitelnost */}
                 <h2 className="font-bold text-4xl md:text-5xl text-center leading-[1.15] tracking-tight">

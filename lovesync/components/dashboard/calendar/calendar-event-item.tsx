@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { MapPin, Gift, Trash2, Heart } from "lucide-react";
-import { getEventColor, getEventLabel } from "@/lib/event-types";
+import { getEventColor } from "@/lib/event-types";
 import { CalendarItem } from "@/types/calendar";
 import { EditEventDialog } from "@/components/dashboard/calendar/edit-event-dialog";
 

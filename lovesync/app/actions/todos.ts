@@ -11,7 +11,7 @@ export async function createTodo(formData: FormData): Promise<ActionResult> {
 
     if (!title || !coupleId) {
         console.error("Chybí title nebo coupleId");
-        return { success: false };
+        return { success: false, error: "Chybí název úkolu nebo ID páru." };
     }
 
     const supabase = await createClient();
@@ -41,7 +41,6 @@ export async function createTodo(formData: FormData): Promise<ActionResult> {
     await notifyPartner({
         supabase,
         coupleId,
-        fullName,
         userId: user.id,
         title: "Nový úkol",
         message: `${fullName} přidal(a): ${title}`,
@@ -76,7 +75,6 @@ export async function toggleTodo(todoId: string, isCompleted: boolean): Promise<
 
         await notifyPartner({
             supabase,
-            fullName,
             coupleId: todo.couple_id,
             userId: user.id,
             title: "Úkol splněn!",
@@ -112,7 +110,7 @@ export async function deleteTodo(todoId: string): Promise<ActionResult> {
     if (!couple) return { success: false, error: "Nemáte oprávnění" };
 
     const { error } = await supabase.from("todos").delete().eq("id", todoId);
-    if (error) return { success: false };
+    if (error) return { success: false, error: "Nepodařilo se smazat úkol." };
 
     revalidatePath("/dashboard");
     return { success: true };

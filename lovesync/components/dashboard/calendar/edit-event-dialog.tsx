@@ -24,8 +24,13 @@ interface EditEventDialogProps {
 
 export function EditEventDialog({ event, onUpdate }: EditEventDialogProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleSubmit = async (formData: FormData) => {
+        // Guard against duplicate submissions
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+
         setIsOpen(false);
 
         // Optimistic update ihned
@@ -40,11 +45,15 @@ export function EditEventDialog({ event, onUpdate }: EditEventDialogProps) {
         };
         onUpdate(updated);
 
-        const result = await updateEvent(event.id, formData);
-        if (!result?.success) {
-            toast.error("Nepodařilo se uložit změny.");
-        } else {
-            toast.success("Událost upravena.");
+        try {
+            const result = await updateEvent(event.id, formData);
+            if (!result?.success) {
+                toast.error("Nepodařilo se uložit změny.");
+            } else {
+                toast.success("Událost upravena.");
+            }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -85,6 +94,7 @@ export function EditEventDialog({ event, onUpdate }: EditEventDialogProps) {
                         endTime: endDate ? format(endDate, "HH:mm") : undefined,
                         notifyBefore: event.notify_before ?? null,
                     }}
+                    isSubmitting={isSubmitting}
                 />
             </DialogContent>
         </Dialog>

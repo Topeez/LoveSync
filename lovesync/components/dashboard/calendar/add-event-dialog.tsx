@@ -19,6 +19,7 @@ export interface AddEventDialogProps {
     defaultDate?: Date;
     children?: React.ReactNode;
     onAddEvent?: (formData: FormData) => Promise<void>;
+    isSubmitting?: boolean;
 }
 
 export function AddEventDialog({
@@ -26,6 +27,7 @@ export function AddEventDialog({
     defaultDate,
     children,
     onAddEvent,
+    isSubmitting = false,
 }: AddEventDialogProps) {
     const [isOpen, setIsOpen] = useState(false);
 
@@ -94,6 +96,7 @@ export function AddEventDialog({
                                 ? { from: defaultDate, to: undefined }
                                 : undefined,
                         }}
+                        isSubmitting={isSubmitting}
                     />
                 </div>
             </DialogContent>

@@ -72,7 +72,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         setIsUploading(true);
         try {
             const compressed = await imageCompression(file, {
-                maxSizeMB: 0.5,
+                maxSizeMB: 0.2,
                 maxWidthOrHeight: 400,
                 useWebWorker: true,
                 fileType: "image/webp",
@@ -171,7 +171,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                     <div>
                         <p className="font-medium text-sm">Profilová fotka</p>
                         <p className="text-muted-foreground text-xs">
-                            JPG, PNG nebo WebP. Max 1 MB.
+                            JPG, PNG nebo WebP. Max 200 KB (větší obrázky se automaticky zkomprimují).
                         </p>
                         <ActionButton
                             type="button"

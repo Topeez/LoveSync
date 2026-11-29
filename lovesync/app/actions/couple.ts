@@ -67,7 +67,7 @@ export async function updateCoverPhoto(coupleId: string, formData: FormData): Pr
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if(!allowedTypes.includes(imageFile.type)) return { success: false, error: "Nepodporovaný formát. Povolen je pouze JPG, PNG nebo WebP." };
 
-    if(imageFile.size > 1 * 1204 * 1024) return { success: false, error: "Soubor je příliš velký. Maximum je 1 MB." };
+    if(imageFile.size > 1 * 1024 * 1024) return { success: false, error: "Soubor je příliš velký. Maximum je 1 MB." };
 
     const fileName = `covers/${coupleId}/cover`;
 

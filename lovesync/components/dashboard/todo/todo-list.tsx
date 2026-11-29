@@ -34,6 +34,7 @@ export function TodoList({
         handleAdd,
         handleToggle,
         handleDelete,
+        isSubmitting,
     } = useTodos(todos, coupleId, currentUserId, usersMap);
 
     return (
@@ -90,11 +91,13 @@ export function TodoList({
                         placeholder="Přidat úkol..."
                         className="h-10 sm:h-8 text-sm"
                         autoComplete="off"
+                        disabled={isSubmitting}
                     />
                     <ActionButton
                         type="submit"
                         size="sm"
                         className="px-3 h-10 sm:h-8 shrink-0"
+                        disabled={isSubmitting}
                     >
                         <Plus className="size-4" />
                     </ActionButton>

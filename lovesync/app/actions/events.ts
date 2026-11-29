@@ -16,10 +16,10 @@ export async function createEvent(formData: FormData): Promise<ActionResult> {
   const location = formData.get("location") as string;
   const coupleId = formData.get("coupleId") as string;
   const type = formData.get("type") as string;
-  
+
   const dateFrom = formData.get("dateFrom") as string;
   const dateTo = formData.get("dateTo") as string;
-  
+
   const startTimeStr = formData.get("startTime") as string;
   const endTimeStr = formData.get("endTime") as string;
 
@@ -27,6 +27,16 @@ export async function createEvent(formData: FormData): Promise<ActionResult> {
 
   if (!title || !dateFrom || !startTimeStr) {
     return { success: false, error: "Chybí název nebo datum/čas události." };
+  }
+
+  // Validate notifyBefore if provided
+  let notifyBeforeValue: number | null = null;
+  if (notifyBefore) {
+    const parsed = parseInt(notifyBefore, 10);
+    if (isNaN(parsed) || parsed < 0) {
+      return { success: false, error: "Neplatná hodnota pro upozornění." };
+    }
+    notifyBeforeValue = parsed;
   }
 
   const supabase = await createClient();
@@ -63,7 +73,7 @@ export async function createEvent(formData: FormData): Promise<ActionResult> {
     couple_id: coupleId,
     created_by: user.id,
     type: type || 'other',
-    notify_before: notifyBefore ? parseInt(notifyBefore as string): null,
+    notify_before: notifyBeforeValue,
     notification_sent: false
   });
 
@@ -84,11 +94,10 @@ export async function createEvent(formData: FormData): Promise<ActionResult> {
     supabase,
     coupleId,
     userId: user.id,
-    fullName,
     title: `Nová akce: ${title}`,
     message: `${fullName} přidal(a) novou událost. Kdy: ${dateDisplay} v ${startTimeStr}`,
     link: "/dashboard",
-    type: "events", 
+    type: "events",
   });
 
   revalidatePath("/dashboard");
@@ -113,10 +122,20 @@ export async function updateEvent(eventId: string, formData: FormData): Promise<
     return { success: false, error: "Chybí název nebo datum/čas události." };
   }
 
+  // Validate notifyBefore if provided
+  let notifyBeforeValue: number | null = null;
+  if (notifyBefore) {
+    const parsed = parseInt(notifyBefore, 10);
+    if (isNaN(parsed) || parsed < 0) {
+      return { success: false, error: "Neplatná hodnota pro upozornění." };
+    }
+    notifyBeforeValue = parsed;
+  }
+
   const startIso = dayjs.tz(`${dateFrom} ${startTimeStr}`, 'Europe/Prague').toISOString();
   let endIso: string | null = null;
   if (endTimeStr) {
-      endIso = dayjs.tz(`${dateTo || dateFrom}T${endTimeStr}`, "Europe/Prague").toISOString();
+      endIso = dayjs.tz(`${dateTo || dateFrom} ${endTimeStr}`, "Europe/Prague").toISOString();
   } else if (dateTo && dateTo !== dateFrom) {
       endIso = dayjs.tz(`${dateTo} 00:00:00`, "Europe/Prague").toISOString();
   }
@@ -129,7 +148,7 @@ export async function updateEvent(eventId: string, formData: FormData): Promise<
           start_time: startIso,
           end_time: endIso,
           type: type || "other",
-          notify_before: notifyBefore ? parseInt(notifyBefore as string) : null,
+          notify_before: notifyBeforeValue,
           notification_sent: false
       })
       .eq("id", eventId);

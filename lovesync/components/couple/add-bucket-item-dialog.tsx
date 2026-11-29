@@ -56,6 +56,8 @@ export function AddBucketItemDialog({ coupleId }: { coupleId: string }) {
     };
 
     const handleSubmit = async (formData: FormData) => {
+        // Guard against duplicate submissions
+        if (isLoading) return;
         setIsLoading(true);
 
         // Zavoláme server action

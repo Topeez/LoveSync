@@ -13,6 +13,7 @@ import { DashboardGrid } from "@/components/dashboard/dashboard-grid";
 import { OnboardingChecklist } from "@/components/onboarding-checklist";
 import { EmailChangeNotice } from "@/components/dashboard/email-change-notice";
 import { CyclePhaseWidget } from "@/components/dashboard/cycle-phase-widget";
+import { DateIdeasWidget } from "@/components/dashboard/date-ideas/date-ideas-widget";
 import { SimpleUser } from "@/types/todo";
 
 export default async function DashboardPage() {
@@ -172,7 +173,6 @@ export default async function DashboardPage() {
         events = allEventsData || [];
     }
 
-    let cycleData = null;
     if (couple && partnerProfile && partnerProfile.gender === "female") {
         const partnerId =
             couple.user1_id === user.id ? couple.user2_id : couple.user1_id;
@@ -187,7 +187,7 @@ export default async function DashboardPage() {
 
         // Předáme jen pokud partnerka sdílí fázi
         if (cycleRow?.sharing_mode === "share_phase_with_partner") {
-            cycleData = cycleRow;
+            partnerCycle = cycleRow;
         }
     }
 
@@ -313,7 +313,6 @@ export default async function DashboardPage() {
     const cycleContent =
         couple && !pendingCouple && showCycleWidgetForCurrentUser ? (
             <CyclePhaseWidget
-                user={user}
                 userProfile={userProfile}
                 partnerProfile={partnerProfile}
                 cycle={partnerCycle}
@@ -327,6 +326,18 @@ export default async function DashboardPage() {
                 </CardContent>
             </Card>
         );
+
+    const dateIdeasContent = couple && !pendingCouple ? (
+        <DateIdeasWidget
+            coupleId={couple.id}
+        />
+    ) : (
+        <Card className="inset-shadow-muted inset-shadow-xs col-span-12 bg-card border-none rounded-xl h-full">
+            <CardContent className="flex justify-center items-center h-24 text-muted-foreground text-sm">
+                Nápady na rande se aktivují po spárování.
+            </CardContent>
+        </Card>
+    );
 
     return (
         <div className="mx-auto p-4 md:p-8" suppressHydrationWarning>
@@ -360,6 +371,7 @@ export default async function DashboardPage() {
                 calendarSlot={calendarContent}
                 profileSlot={profileContent}
                 cycleSlot={cycleContent}
+                dateIdeasSlot={dateIdeasContent}
             />
         </div>
     );

@@ -51,6 +51,7 @@ export function AddMilestoneDialog({ coupleId }: { coupleId: string }) {
     const [isOpen, setIsOpen] = useState(false);
     const [selectedIcon, setSelectedIcon] = useState("heart");
     const [date, setDate] = useState<Date | undefined>(undefined);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -67,10 +68,16 @@ export function AddMilestoneDialog({ coupleId }: { coupleId: string }) {
 
                 <form
                     action={async (formData) => {
+                        if (isSubmitting) return;
+                        setIsSubmitting(true);
                         if (date) formData.set("date", date.toISOString());
-                        await createMilestone(formData);
-                        setIsOpen(false);
-                        setDate(undefined);
+                        try {
+                          await createMilestone(formData);
+                          setIsOpen(false);
+                          setDate(undefined);
+                        } finally {
+                          setIsSubmitting(false);
+                        }
                     }}
                     className="gap-4 grid py-4"
                 >
@@ -154,7 +161,7 @@ export function AddMilestoneDialog({ coupleId }: { coupleId: string }) {
                         />
                     </div>
 
-                    <ActionButton type="submit">Uložit vzpomínku</ActionButton>
+                    <ActionButton type="submit" disabled={isSubmitting}>{isSubmitting ? "Ukládám..." : "Uložit vzpomínku"}</ActionButton>
                 </form>
             </DialogContent>
         </Dialog>

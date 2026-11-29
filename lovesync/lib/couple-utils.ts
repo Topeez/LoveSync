@@ -18,7 +18,6 @@ export async function getPartnerId(
 
 interface NotifyPartnerOptions {
     supabase: SupabaseClient;
-    fullName: string;
     coupleId: string;
     userId: string;
     title: string;

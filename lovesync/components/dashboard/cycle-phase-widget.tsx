@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { getCyclePhase } from "@/lib/cycle";
+import { getCyclePhase, getDaysUntilNextPeriod } from "@/lib/cycle";
 import type { CyclePhase } from "@/lib/cycle";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/types/profile";
@@ -15,7 +15,6 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 interface CyclePhaseWidgetProps {
-    user: { id: string };
     userProfile: Profile | null;
     partnerProfile: Profile | null;
     cycle?: {
@@ -89,18 +88,6 @@ const phaseConfig: Record<CyclePhase, PhaseConfig> = {
         borderClass: "inset-shadow-purple-400/50",
     },
 };
-
-function getDaysUntilNextPeriod(
-    today: Date,
-    lastPeriodStart: Date,
-    cycleLength: number,
-): number {
-    const diffDays = Math.floor(
-        (today.getTime() - lastPeriodStart.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    const dayIndex = ((diffDays % cycleLength) + cycleLength) % cycleLength;
-    return cycleLength - dayIndex;
-}
 
 export function CyclePhaseWidget({
     partnerProfile,

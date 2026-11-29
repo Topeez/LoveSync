@@ -48,7 +48,6 @@ export async function updateLoveNote(formData: FormData): Promise<ActionResult> 
         await notifyPartner({
             supabase,
             coupleId,
-            fullName,
             userId: user.id,
             title: "Nový vzkaz",
             message: `${fullName} ti nechal(a) vzkaz: "${preview}"`,

@@ -36,7 +36,7 @@ export function CalendarWidget({
     const [date, setDate] = useState<Date | undefined>(new Date());
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-    const { eventsMap, handleAddEvent, handleDeleteEvent, handleUpdateEvent } =
+    const { eventsMap, handleAddEvent, handleDeleteEvent, handleUpdateEvent, isSubmitting } =
         useCalendarEvents({
             events,
             coupleId,
@@ -170,6 +170,7 @@ export function CalendarWidget({
                             coupleId={coupleId}
                             defaultDate={date}
                             onAddEvent={handleAddEvent}
+                            isSubmitting={isSubmitting}
                         >
                             <ActionButton>
                                 <Plus className="size-4" />
